@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="lo" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshJuice ລາວ - ນ້ຳໝາກໄມ້ສົດ 100%</title>
+    
+    <!-- Google Fonts: Noto Sans Lao for crisp, modern Lao typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Lao"', '"Poppins"', 'sans-serif'],
+                        display: ['"Poppins"', '"Noto Sans Lao"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            orange: '#FF7A00',
+                            green: '#10B981',
+                            yellow: '#FBBF24',
+                            pink: '#F43F5E',
+                            cream: '#FFFBEB'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'float-delayed': 'float 4s ease-in-out 2s infinite',
+                        'bounce-short': 'bounce 0.5s ease-in-out 1'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar and subtle visual enhancements */
+        body {
+            font-family: 'Noto Sans Lao', sans-serif;
+            background-color: #FAFAFA;
+            color: #1F2937;
+            overflow-x: hidden;
+        }
+        
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .juice-card {
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .juice-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .juice-card:hover .bottle-svg {
+            transform: scale(1.08) rotate(-3deg);
+        }
+
+        .bottle-svg {
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Custom Scrollbar for Cart Drawer */
+        .cart-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .cart-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .cart-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-orange-200 selection:text-orange-900">
+
+    <!-- ==================== NAVIGATION BAR ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-40 glass-nav border-b border-orange-100/80 shadow-sm transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                
+                <!-- Brand Logo -->
+                <a href="#home" class="flex items-center gap-2.5 group">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-400 flex items-center justify-center text-white shadow-md shadow-orange-200 group-hover:rotate-12 transition-transform">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v4"/><path d="M10 4h4"/><path d="M8 6h8l1 13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L8 6z"/><path d="M7.5 11h9"/>
+                        </svg>
+                    </div>
+                    <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-gray-900">
+                        FreshJuice <span class="text-orange-500">ລາວ</span>
+                    </span>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="text-gray-700 hover:text-orange-500 font-medium transition-colors">ໜ້າຫຼັກ</a>
+                    <a href="#products" class="text-gray-700 hover:text-orange-500 font-medium transition-colors">ສິນຄ້າ</a>
+                    <a href="#about" class="text-gray-700 hover:text-orange-500 font-medium transition-colors">ກ່ຽວກັບເຮົາ</a>
+                    <a href="#contact" class="text-gray-700 hover:text-orange-500 font-medium transition-colors">ຕິດຕໍ່</a>
+                </nav>
+
+                <!-- Cart & Mobile Menu Actions -->
+                <div class="flex items-center gap-3">
+                    <!-- Cart Button -->
+                    <button onclick="toggleCart(true)" class="relative p-3 rounded-2xl bg-orange-50 hover:bg-orange-100 text-orange-600 transition-all active:scale-95 flex items-center gap-2 font-semibold" aria-label="ເປີດກະຕ່າສິນຄ້າ">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        <span class="hidden sm:inline text-sm">ກະຕ່າ</span>
+                        <span id="cart-badge" class="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm transition-transform">0</span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl text-gray-700 hover:bg-gray-100 transition-colors" aria-label="ເມນູ">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-gray-100 px-4 pt-2 pb-5 space-y-2 shadow-lg">
+            <a href="#home" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-gray-700 hover:bg-orange-50 hover:text-orange-600 font-medium">ໜ້າຫຼັກ</a>
+            <a href="#products" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-gray-700 hover:bg-orange-50 hover:text-orange-600 font-medium">ສິນຄ້າ</a>
+            <a href="#about" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-gray-700 hover:bg-orange-50 hover:text-orange-600 font-medium">ກ່ຽວກັບເຮົາ</a>
+            <a href="#contact" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-gray-700 hover:bg-orange-50 hover:text-orange-600 font-medium">ຕິດຕໍ່</a>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="home" class="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden bg-gradient-to-br from-amber-50 via-orange-50/70 to-emerald-50/60">
+        <!-- Decorative Background Blobs -->
+        <div class="absolute top-20 left-10 w-64 h-64 bg-orange-300/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-10 right-10 w-80 h-80 bg-emerald-300/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Left Text Content -->
+                <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 border border-orange-200 shadow-sm text-orange-600 text-sm font-semibold">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>ຄັ້ນສົດໃໝ່ທຸກມື້ ຈາກສວນໝາກໄມ້ທຳມະຊາດ</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 leading-[1.2] tracking-tight">
+                        ສົດຊື່ນທຸກຢົດ <br class="hidden sm:inline">
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-amber-500 to-emerald-600">
+                            ຈາກທຳມະຊາດແທ້ 100%
+                        </span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        ສຳຜັດລົດຊາດນ້ຳໝາກໄມ້ຄັ້ນສົດແທ້ໆ ບໍ່ປະສົມນ້ຳຕານ ບໍ່ໃສ່ສານກັນບູດ ອຸດົມໄປດ້ວຍວິຕາມິນ ແລະ ແຮ່ທາດທີ່ຈຳເປັນຕໍ່ຮ່າງກາຍ ເພື່ອສຸຂະພາບທີ່ດີຂອງທ່ານໃນທຸກໆມື້.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#products" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-lg shadow-lg shadow-orange-500/30 hover:shadow-orange-500/40 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2">
+                            <span>ສັ່ງຊື້ເລີຍ</span>
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#about" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white hover:bg-gray-50 text-gray-800 font-semibold text-base border border-gray-200 shadow-sm transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="sparkles" class="w-5 h-5 text-emerald-500"></i>
+                            <span>ຈຸດເດັ່ນຂອງເຮົາ</span>
+                        </a>
+                    </div>
+
+                    <!-- Trust Badges -->
+                    <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-sm text-gray-600 font-medium">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500"></i>
+                            <span>ສົ່ງໄວພາຍໃນ 30 ນາທີ</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500"></i>
+                            <span>ຮັບປະກັນຄວາມສົດໃໝ່</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Hero Illustration -->
+                <div class="lg:col-span-5 flex justify-center relative">
+                    <div class="relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center">
+                        <!-- Glowing Circle Backdrop -->
+                        <div class="absolute inset-4 rounded-full bg-gradient-to-tr from-orange-400 via-amber-300 to-emerald-300 opacity-30 blur-xl animate-pulse"></div>
+                        <div class="relative w-full h-full rounded-full bg-white/80 backdrop-blur-md border-4 border-white shadow-2xl flex items-center justify-center p-6 animate-float">
+                            <!-- Custom Illustrated Juice Bottle Trio SVG -->
+                            <svg viewBox="0 0 300 300" class="w-full h-full drop-shadow-xl">
+                                <!-- Background Fruits -->
+                                <circle cx="75" cy="210" r="38" fill="#FF8C00"/>
+                                <circle cx="75" cy="210" r="31" fill="#FFA500"/>
+                                <path d="M75 179 L75 241 M44 210 L106 210 M53 188 L97 232 M97 188 L53 232" stroke="#FFF3E0" stroke-width="2.5"/>
+                                
+                                <circle cx="230" cy="215" r="34" fill="#10B981"/>
+                                <circle cx="230" cy="215" r="28" fill="#A7F3D0"/>
+                                <circle cx="230" cy="215" r="22" fill="#34D399"/>
+
+                                <!-- Leaf Accents -->
+                                <path d="M135 55 C110 30, 80 45, 95 75 C115 75, 130 65, 135 55 Z" fill="#10B981"/>
+                                <path d="M165 55 C190 30, 220 45, 205 75 C185 75, 170 65, 165 55 Z" fill="#059669"/>
+
+                                <!-- Main Center Juice Bottle -->
+                                <rect x="128" y="42" width="44" height="16" rx="5" fill="#F97316"/>
+                                <path d="M132 58 L168 58 L184 95 L184 235 C184 248 174 258 161 258 L139 258 C126 258 116 248 116 235 L116 95 Z" fill="#FFF7ED" stroke="#FDBA74" stroke-width="3"/>
+                                <!-- Juice Liquid inside -->
+                                <path d="M120 112 Q150 122 180 112 L180 233 C180 244 171 253 160 253 L140 253 C129 253 120 244 120 233 Z" fill="url(#heroOrangeGrad)"/>
+                                <!-- Bottle Label -->
+                                <rect x="122" y="145" width="56" height="58" rx="10" fill="#FFFFFF" opacity="0.95"/>
+                                <circle cx="150" cy="166" r="11" fill="#FF7A00"/>
+                                <rect x="132" y="183" width="36" height="5" rx="2.5" fill="#1F2937"/>
+                                <rect x="138" y="192" width="24" height="4" rx="2" fill="#10B981"/>
+                                <!-- Glass Shine -->
+                                <path d="M128 100 L128 225" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+
+                                <defs>
+                                    <linearGradient id="heroOrangeGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#FBBF24"/>
+                                        <stop offset="100%" stop-color="#F97316"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+
+                        <!-- Floating Badge 1 -->
+                        <div class="absolute -top-2 -right-2 sm:right-2 bg-white px-4 py-2.5 rounded-2xl shadow-lg border border-orange-100 flex items-center gap-2 animate-float-delayed">
+                            <span class="text-2xl">🍊</span>
+                            <div>
+                                <p class="text-xs text-gray-500 font-medium">ວິຕາມິນ C</p>
+                                <p class="text-sm font-extrabold text-orange-600">100% ທຳມະຊາດ</p>
+                            </div>
+                        </div>
+
+                        <!-- Floating Badge 2 -->
+                        <div class="absolute -bottom-2 -left-2 sm:left-2 bg-white px-4 py-2.5 rounded-2xl shadow-lg border border-emerald-100 flex items-center gap-2 animate-float">
+                            <span class="text-2xl">🌿</span>
+                            <div>
+                                <p class="text-xs text-gray-500 font-medium">ນ້ຳຕານ</p>
+                                <p class="text-sm font-extrabold text-emerald-600">0% ບໍ່ໃສ່ນ້ຳຕານ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PRODUCT SHOWCASE GRID ==================== -->
+    <section id="products" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Section Header -->
+            <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+                <span class="text-orange-500 font-bold tracking-wider uppercase text-sm">ເມນູຍອດນິຍົມ</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">
+                    ເລືອກລົດຊາດທີ່ທ່ານມັກ
+                </h2>
+                <p class="text-gray-600 text-base sm:text-lg">
+                    ນ້ຳໝາກໄມ້ຄັ້ນສົດບັນຈຸຂວດແກ້ວສະອາດ ພ້ອມເສີບຄວາມສົດຊື່ນເຖິງໜ້າບ້ານທ່ານ
+                </p>
+            </div>
+
+            <!-- Products Grid (Rendered dynamically via JS for seamless cart integration) -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Product cards injected here -->
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ==================== BENEFITS / FEATURES SECTION ==================== -->
+    <section id="about" class="py-20 bg-gradient-to-b from-amber-50/60 to-emerald-50/50 border-y border-orange-100/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+                <span class="text-emerald-600 font-bold tracking-wider uppercase text-sm">ເປັນຫຍັງຕ້ອງ FreshJuice ລາວ?</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">
+                    ຄຸນປະໂຫຍດເຕັມຂວດ ເພື່ອສຸຂະພາບທີ່ດີ
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                
+                <!-- Feature 1: ບໍ່ໃສ່ນ້ຳຕານເພີ່ມ -->
+                <div class="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all border border-emerald-100 text-center group">
+                    <div class="w-16 h-16 mx-auto mb-6 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i data-lucide="shield-check" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">ບໍ່ໃສ່ນ້ຳຕານເພີ່ມ</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        ຄວາມຫວານຫອມຈາກໝາກໄມ້ສຸກຕາມທຳມະຊາດ 100% ບໍ່ເຕີມນ້ຳຕານ ບໍ່ໃສ່ສານໃຫ້ຄວາມຫວານແທນນ້ຳຕານ ດີຕໍ່ຄົນຮັກສຸຂະພາບ.
+                    </p>
+                </div>
+
+                <!-- Feature 2: ໝາກໄມ້ສົດຈາກສວນ -->
+                <div class="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all border border-orange-100 text-center group">
+                    <div class="w-16 h-16 mx-auto mb-6 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i data-lucide="sprout" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">ໝາກໄມ້ສົດຈາກສວນ</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        ຄັດສັນໝາກໄມ້ສົດໃໝ່ຄຸນນະພາບດີຈາກສວນກະສິກຳອິນຊີໃນລາວ ລ້າງສະອາດ ແລະ ຄັ້ນສົດໃໝ່ທຸກໆເຊົ້າ.
+                    </p>
+                </div>
+
+                <!-- Feature 3: ວິຕາມິນຊີສູງ -->
+                <div class="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all border border-amber-100 text-center group">
+                    <div class="w-16 h-16 mx-auto mb-6 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i data-lucide="sun" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">ວິຕາມິນຊີສູງ</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        ໃຊ້ເຕັກນິກການຄັ້ນເຢັນ (Cold-Pressed) ເພື່ອຮັກສາຄຸນຄ່າທາງໂພຊະນາການ ວິຕາມິນຊີ ແລະ ເອນໄຊໄວ້ໄດ້ຢ່າງຄົບຖ້ວນ.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER / CONTACT SECTION ==================== -->
+    <footer id="contact" class="bg-gray-900 text-gray-300 pt-16 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 pb-12 border-b border-gray-800">
+                
+                <!-- Brand Info -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-400 flex items-center justify-center text-white">
+                            <i data-lucide="citrus" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-2xl font-extrabold text-white">
+                            FreshJuice <span class="text-orange-500">ລາວ</span>
+                        </span>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        ຜູ້ຜະລິດ ແລະ ຈຳໜ່າຍນ້ຳໝາກໄມ້ຄັ້ນສົດແທ້ 100% ເພື່ອສຸຂະພາບ ແລະ ຄວາມສົດຊື່ນຂອງທຸກຄົນໃນຄອບຄົວ.
+                    </p>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="space-y-4">
+                    <h4 class="text-white font-bold text-lg">ເມນູລັດ</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#home" class="hover:text-orange-400 transition-colors">ໜ້າຫຼັກ</a></li>
+                        <li><a href="#products" class="hover:text-orange-400 transition-colors">ສິນຄ້າທັງໝົດ</a></li>
+                        <li><a href="#about" class="hover:text-orange-400 transition-colors">ກ່ຽວກັບເຮົາ</a></li>
+                        <li><button onclick="toggleCart(true)" class="hover:text-orange-400 transition-colors">ກວດສອບກະຕ່າສິນຄ້າ</button></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="space-y-4">
+                    <h4 class="text-white font-bold text-lg">ຕິດຕໍ່ສັ່ງຊື້ & ສອບຖາມ</h4>
+                    <ul class="space-y-3 text-sm text-gray-400">
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-orange-500 shrink-0"></i>
+                            <span>ບ້ານ ດອນເຄື່ອນຊ້າງ, ເມືອງ ທ່າແຂກ, ຄຳມ່ວນ</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="phone" class="w-5 h-5 text-emerald-500 shrink-0"></i>
+                            <span>020 77165470</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="clock" class="w-5 h-5 text-amber-400 shrink-0"></i>
+                            <span>ເປີດບໍລິການທຸກມື້: 08:00 - 20:00 ໂມງ</span>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="pt-8 text-center text-sm text-gray-500">
+                <p>&copy; 2026 FreshJuice ລາວ. ສະຫງວນລິຂະສິດທັງໝົດ.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="bg-gray-900/95 backdrop-blur-md text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-gray-700">
+            <span class="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center text-white shrink-0">
+                <i data-lucide="check" class="w-4 h-4"></i>
+            </span>
+            <span id="toast-message" class="text-sm font-medium">ເພີ່ມສິນຄ້າໃສ່ກະຕ່າແລ້ວ!</span>
+        </div>
+    </div>
+
+    <!-- ==================== SHOPPING CART DRAWER ==================== -->
+    <div id="cart-overlay" onclick="toggleCart(false)" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"></div>
+
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        
+        <!-- Drawer Header -->
+        <div class="p-6 border-b border-gray-100 flex items-center justify-between bg-orange-50/40">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-extrabold text-gray-900">ກະຕ່າສິນຄ້າຂອງທ່ານ</h3>
+                    <p class="text-xs text-gray-500" id="cart-subtitle">0 ລາຍການ</p>
+                </div>
+            </div>
+            <button onclick="toggleCart(false)" class="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors" aria-label="ປິດກະຕ່າ">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <!-- Drawer Body (Cart Items or Confirmation Screen) -->
+        <div id="cart-content" class="flex-1 overflow-y-auto p-6 cart-scroll">
+            <!-- Cart items injected dynamically -->
+        </div>
+
+        <!-- Drawer Footer (Totals & Checkout Button) -->
+        <div id="cart-footer" class="p-6 border-t border-gray-100 bg-gray-50/80 space-y-4">
+            <div class="flex justify-between items-center text-gray-600 text-sm">
+                <span>ຄ່າຈັດສົ່ງ (ພາຍໃນປະເທດລາວ)</span>
+                <span class="text-emerald-600 font-semibold">ຟຣີ!</span>
+            </div>
+            <div class="flex justify-between items-center text-lg font-extrabold text-gray-900 pt-2 border-t border-gray-200/70">
+                <span>ລວມທັງໝົດ</span>
+                <span id="cart-total" class="text-orange-600 text-xl">0 ກີບ</span>
+            </div>
+            <button id="checkout-btn" onclick="placeOrder()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-base shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2">
+                <i data-lucide="check-circle" class="w-5 h-5"></i>
+                <span>ຢືນຢັນການສັ່ງຊື້</span>
+            </button>
+        </div>
+
+    </aside>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // 1. Product Data with Custom Illustrated SVG Bottles & Vibrant Gradients
+        const products = [
+            {
+                id: 1,
+                name: 'ນ້ຳໝາກກ້ຽງສົດ',
+                enName: 'Fresh Orange Juice',
+                price: 15000,
+                volume: '300 ml',
+                description: 'ຄັ້ນຈາກໝາກກ້ຽງສົດຫວານອົມສົ້ມ ອຸດົມດ້ວຍວິຕາມິນ C ຊ່ວຍໃຫ້ສົດຊື່ນທັນທີ.',
+                bgGradient: 'from-orange-400/20 via-amber-300/20 to-yellow-200/30',
+                badgeColor: 'bg-orange-100 text-orange-700',
+                btnGradient: 'from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600',
+                tag: 'ຂາຍດີອັນດັບ 1',
+                svg: `
+                    <svg viewBox="0 0 160 200" class="w-36 h-44 mx-auto bottle-svg drop-shadow-md">
+                        <circle cx="115" cy="145" r="24" fill="#FB923C"/>
+                        <circle cx="115" cy="145" r="19" fill="#FDBA74"/>
+                        <path d="M115 126 L115 164 M96 145 L134 145" stroke="#FFF" stroke-width="1.5"/>
+                        <rect x="64" y="20" width="32" height="12" rx="4" fill="#EA580C"/>
+                        <path d="M67 32 L93 32 L105 60 L105 165 C105 175 97 182 87 182 L73 182 C63 182 55 175 55 165 L55 60 Z" fill="#FFF7ED" stroke="#FDBA74" stroke-width="2.5"/>
+                        <path d="M58 72 Q80 79 102 72 L102 164 C102 172 95 179 87 179 L73 179 C65 179 58 172 58 164 Z" fill="#FF7A00"/>
+                        <rect x="61" y="98" width="38" height="42" rx="7" fill="#FFFFFF" opacity="0.95"/>
+                        <circle cx="80" cy="113" r="8" fill="#FF7A00"/>
+                        <rect x="68" y="126" width="24" height="4" rx="2" fill="#1F2937"/>
+                        <path d="M64 68 L64 155" stroke="#FFF" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+                    </svg>
+                `
+            },
+            {
+                id: 2,
+                name: 'ນ້ຳໝາກໂມເຢັນ',
+                enName: 'Chilled Watermelon Juice',
+                price: 12000,
+                volume: '300 ml',
+                description: 'ໝາກໂມແດງຫວານສົດຈາກສວນ ດັບກະຫາຍຄາຍຮ້ອນ ຊ່ວຍເຕີມນ້ຳໃຫ້ຜິວຊຸ່ມຊື່ນ.',
+                bgGradient: 'from-rose-400/20 via-pink-300/20 to-emerald-200/30',
+                badgeColor: 'bg-rose-100 text-rose-700',
+                btnGradient: 'from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600',
+                tag: 'ດັບຮ້ອນສຸດໆ',
+                svg: `
+                    <svg viewBox="0 0 160 200" class="w-36 h-44 mx-auto bottle-svg drop-shadow-md">
+                        <path d="M92 155 A24 24 0 0 0 138 155 Z" fill="#10B981"/>
+                        <path d="M96 155 A20 20 0 0 0 134 155 Z" fill="#F43F5E"/>
+                        <circle cx="110" cy="161" r="1.5" fill="#1F2937"/>
+                        <circle cx="120" cy="163" r="1.5" fill="#1F2937"/>
+                        <rect x="64" y="20" width="32" height="12" rx="4" fill="#E11D48"/>
+                        <path d="M67 32 L93 32 L105 60 L105 165 C105 175 97 182 87 182 L73 182 C63 182 55 175 55 165 L55 60 Z" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="2.5"/>
+                        <path d="M58 72 Q80 79 102 72 L102 164 C102 172 95 179 87 179 L73 179 C65 179 58 172 58 164 Z" fill="#F43F5E"/>
+                        <rect x="61" y="98" width="38" height="42" rx="7" fill="#FFFFFF" opacity="0.95"/>
+                        <circle cx="80" cy="113" r="8" fill="#F43F5E"/>
+                        <rect x="68" y="126" width="24" height="4" rx="2" fill="#1F2937"/>
+                        <path d="M64 68 L64 155" stroke="#FFF" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+                    </svg>
+                `
+            },
+            {
+                id: 3,
+                name: 'ນ້ຳໝາກມ່ວງສຸກ',
+                enName: 'Ripe Mango Juice',
+                price: 15000,
+                volume: '300 ml',
+                description: 'ໝາກມ່ວງສຸກຫອມຫວານ ເນື້ອລະມຸນເຂັ້ມຂຸ້ນ ອຸດົມດ້ວຍວິຕາມິນ A ແລະ ໄຟເບີ.',
+                bgGradient: 'from-amber-400/25 via-yellow-300/20 to-orange-200/30',
+                badgeColor: 'bg-amber-100 text-amber-800',
+                btnGradient: 'from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600',
+                tag: 'ຫອມຫວານເຂັ້ມຂຸ້ນ',
+                svg: `
+                    <svg viewBox="0 0 160 200" class="w-36 h-44 mx-auto bottle-svg drop-shadow-md">
+                        <ellipse cx="115" cy="148" rx="16" ry="22" transform="rotate(-25 115 148)" fill="#F59E0B"/>
+                        <path d="M112 126 C120 118, 128 122, 122 130 Z" fill="#10B981"/>
+                        <rect x="64" y="20" width="32" height="12" rx="4" fill="#D97706"/>
+                        <path d="M67 32 L93 32 L105 60 L105 165 C105 175 97 182 87 182 L73 182 C63 182 55 175 55 165 L55 60 Z" fill="#FFFBEB" stroke="#FDE68A" stroke-width="2.5"/>
+                        <path d="M58 72 Q80 79 102 72 L102 164 C102 172 95 179 87 179 L73 179 C65 179 58 172 58 164 Z" fill="#FBBF24"/>
+                        <rect x="61" y="98" width="38" height="42" rx="7" fill="#FFFFFF" opacity="0.95"/>
+                        <circle cx="80" cy="113" r="8" fill="#F59E0B"/>
+                        <rect x="68" y="126" width="24" height="4" rx="2" fill="#1F2937"/>
+                        <path d="M64 68 L64 155" stroke="#FFF" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+                    </svg>
+                `
+            },
+            {
+                id: 4,
+                name: 'ນ້ຳໝາກນັດ & ໝາກນາວ',
+                enName: 'Pineapple & Lime Juice',
+                price: 14000,
+                volume: '300 ml',
+                description: 'ການປະສົມປະສານທີ່ລົງຕົວລະຫວ່າງໝາກນັດຫວານຫອມ ແລະ ໝາກນາວສົດ ຊ່ວຍຍ່ອຍອາຫານ.',
+                bgGradient: 'from-lime-400/20 via-emerald-300/20 to-yellow-200/30',
+                badgeColor: 'bg-emerald-100 text-emerald-700',
+                btnGradient: 'from-emerald-500 to-lime-500 hover:from-emerald-600 hover:to-lime-600',
+                tag: 'ສົດຊື່ນຕື່ນຕົວ',
+                svg: `
+                    <svg viewBox="0 0 160 200" class="w-36 h-44 mx-auto bottle-svg drop-shadow-md">
+                        <circle cx="116" cy="148" r="20" fill="#10B981"/>
+                        <circle cx="116" cy="148" r="16" fill="#D9F99D"/>
+                        <path d="M116 132 L116 164 M100 148 L132 148" stroke="#10B981" stroke-width="1.5"/>
+                        <rect x="64" y="20" width="32" height="12" rx="4" fill="#059669"/>
+                        <path d="M67 32 L93 32 L105 60 L105 165 C105 175 97 182 87 182 L73 182 C63 182 55 175 55 165 L55 60 Z" fill="#F7FEE7" stroke="#BEF264" stroke-width="2.5"/>
+                        <path d="M58 72 Q80 79 102 72 L102 164 C102 172 95 179 87 179 L73 179 C65 179 58 172 58 164 Z" fill="#84CC16"/>
+                        <rect x="61" y="98" width="38" height="42" rx="7" fill="#FFFFFF" opacity="0.95"/>
+                        <circle cx="80" cy="113" r="8" fill="#65A30D"/>
+                        <rect x="68" y="126" width="24" height="4" rx="2" fill="#1F2937"/>
+                        <path d="M64 68 L64 155" stroke="#FFF" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+                    </svg>
+                `
+            }
+        ];
+
+        // 2. Shopping Cart State
+        let cart = [];
+        let orderCompleted = false;
+
+        // Helper: Format LAK Currency
+        function formatLAK(amount) {
+            return amount.toLocaleString('en-US') + ' ກີບ';
+        }
+
+        // 3. Render Product Cards on Load
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = products.map(product => `
+                <div class="juice-card bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl overflow-hidden flex flex-col justify-between">
+                    <!-- Top Visual Area -->
+                    <div class="relative p-6 pt-8 bg-gradient-to-br ${product.bgGradient} flex flex-col items-center">
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold ${product.badgeColor}">
+                            ${product.tag}
+                        </span>
+                        <span class="absolute top-4 right-4 px-2.5 py-1 rounded-lg bg-white/80 text-gray-600 text-xs font-semibold">
+                            ${product.volume}
+                        </span>
+                        ${product.svg}
+                    </div>
+
+                    <!-- Product Details -->
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-gray-900 mb-1">${product.name}</h3>
+                            <p class="text-xs font-medium text-gray-400 mb-3">${product.enName}</p>
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                ${product.description}
+                            </p>
+                        </div>
+
+                        <div class="pt-4 border-t border-gray-100 space-y-4">
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-xs text-gray-500 font-medium">ລາຄາ:</span>
+                                <span class="text-2xl font-extrabold text-gray-900">${formatLAK(product.price)}</span>
+                            </div>
+
+                            <button onclick="addToCart(${product.id})" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r ${product.btnGradient} text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                                <span>ເພີ່ມໃສ່ກະຕ່າ</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            lucide.createIcons();
+        }
+
+        // 4. Add Item to Cart
+        function addToCart(productId) {
+            orderCompleted = false;
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+
+            updateCartUI();
+            showToast(`ເພີ່ມ "${product.name}" ໃສ່ກະຕ່າແລ້ວ!`);
+            
+            // Animate cart badge
+            const badge = document.getElementById('cart-badge');
+            badge.classList.remove('scale-125');
+            void badge.offsetWidth; // trigger reflow
+            badge.classList.add('scale-125');
+            setTimeout(() => badge.classList.remove('scale-125'), 200);
+        }
+
+        // 5. Update Quantity or Remove Item
+        function changeQty(productId, delta) {
+            const index = cart.findIndex(item => item.id === productId);
+            if (index === -1) return;
+
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCartUI();
+        }
+
+        // 6. Render Cart Drawer UI
+        function updateCartUI() {
+            const badge = document.getElementById('cart-badge');
+            const subtitle = document.getElementById('cart-subtitle');
+            const content = document.getElementById('cart-content');
+            const footer = document.getElementById('cart-footer');
+            const totalEl = document.getElementById('cart-total');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            badge.textContent = totalItems;
+            subtitle.textContent = `${totalItems} ລາຍການ`;
+
+            // If Order was just placed, show confirmation state
+            if (orderCompleted) {
+                footer.classList.add('hidden');
+                content.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-10 space-y-5">
+                        <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center animate-bounce">
+                            <i data-lucide="check-circle-2" class="w-12 h-12"></i>
+                        </div>
+                        <div class="space-y-2">
+                            <h4 class="text-2xl font-extrabold text-gray-900">ສັ່ງຊື້ສຳເລັດແລ້ວ!</h4>
+                            <p class="text-gray-600 text-sm max-w-xs mx-auto leading-relaxed">
+                                ຂອບໃຈທີ່ອຸດໜູນ <strong>FreshJuice ລາວ</strong>. ພວກເຮົາກຳລັງກະກຽມຄັ້ນນ້ຳໝາກໄມ້ສົດໃໝ່ ແລະ ຈະຈັດສົ່ງໃຫ້ທ່ານພາຍໃນ 30 ນາທີ!
+                            </p>
+                        </div>
+                        <button onclick="resetAfterOrder()" class="px-6 py-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm transition-colors">
+                            ເລືອກຊື້ສິນຄ້າເພີ່ມເຕີມ
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            // Empty Cart State
+            if (cart.length === 0) {
+                footer.classList.add('hidden');
+                content.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 space-y-4">
+                        <div class="w-20 h-20 rounded-full bg-orange-50 text-orange-400 flex items-center justify-center">
+                            <i data-lucide="shopping-bag" class="w-10 h-10"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h4 class="text-lg font-bold text-gray-900">ກະຕ່າຂອງທ່ານຍັງວ່າງຢູ່</h4>
+                            <p class="text-sm text-gray-500">ເລືອກນ້ຳໝາກໄມ້ສົດໆທີ່ທ່ານມັກໃສ່ກະຕ່າເລີຍ!</p>
+                        </div>
+                        <button onclick="toggleCart(false)" class="mt-2 px-6 py-3 rounded-2xl bg-orange-100 hover:bg-orange-200 text-orange-700 font-bold text-sm transition-colors">
+                            ໄປເລືອກສິນຄ້າ
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            // Populated Cart State
+            footer.classList.remove('hidden');
+            totalEl.textContent = formatLAK(totalPrice);
+
+            content.innerHTML = `
+                <div class="space-y-4">
+                    ${cart.map(item => `
+                        <div class="flex items-center gap-4 p-4 rounded-2xl bg-gray-50 border border-gray-100">
+                            <!-- Mini Bottle Icon -->
+                            <div class="w-14 h-16 rounded-xl bg-white flex items-center justify-center shrink-0 p-1 shadow-xs">
+                                <div class="w-10 h-12 flex items-center justify-center">
+                                    ${item.svg.replace('w-36 h-44', 'w-10 h-12')}
+                                </div>
+                            </div>
+
+                            <!-- Info -->
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-bold text-gray-900 text-sm truncate">${item.name}</h4>
+                                <p class="text-orange-600 font-extrabold text-sm mt-0.5">${formatLAK(item.price)}</p>
+                            </div>
+
+                            <!-- Quantity Controls -->
+                            <div class="flex items-center gap-2 bg-white px-2 py-1.5 rounded-xl border border-gray-200 shadow-2xs">
+                                <button onclick="changeQty(${item.id}, -1)" class="w-6 h-6 rounded-lg hover:bg-gray-100 text-gray-600 flex items-center justify-center font-bold transition-colors" aria-label="ຫຼຸດຈຳນວນ">
+                                    -
+                                </button>
+                                <span class="w-5 text-center text-sm font-bold text-gray-900">${item.qty}</span>
+                                <button onclick="changeQty(${item.id}, 1)" class="w-6 h-6 rounded-lg hover:bg-orange-50 text-orange-600 flex items-center justify-center font-bold transition-colors" aria-label="ເພີ່ມຈຳນວນ">
+                                    +
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // 7. Place Order Action
+        function placeOrder() {
+            if (cart.length === 0) return;
+            cart = [];
+            orderCompleted = true;
+            updateCartUI();
+        }
+
+        function resetAfterOrder() {
+            orderCompleted = false;
+            updateCartUI();
+            toggleCart(false);
+        }
+
+        // 8. Drawer & Mobile Menu Controls
+        function toggleCart(open) {
+            const overlay = document.getElementById('cart-overlay');
+            const drawer = document.getElementById('cart-drawer');
+
+            if (open) {
+                overlay.classList.remove('hidden');
+                setTimeout(() => {
+                    overlay.classList.remove('opacity-0');
+                    drawer.classList.remove('translate-x-full');
+                }, 10);
+                document.body.style.overflow = 'hidden';
+            } else {
+                overlay.classList.add('opacity-0');
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                }, 300);
+                document.body.style.overflow = '';
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // 9. Toast Notification Helper
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2500);
+        }
+
+        // Initialize App on Window Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            updateCartUI();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
